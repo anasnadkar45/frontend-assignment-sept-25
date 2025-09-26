@@ -124,7 +124,7 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ year, month, day }
             <div className="flex flex-col gap-1 mt-1 w-full items-center">
               {events
                 .filter(e => e.day === date && e.month === activeMonth && e.year === activeYear)
-                .map(event => (
+                .map(event => event.user === user?.email && (
                   <Button
                     key={event.id}
                     variant="outline"
@@ -133,7 +133,7 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ year, month, day }
                       setSelectedEvent(event)
                       setSelectedDate(null);
                     }}
-                    className="w-full truncate text-xs px-2 py-1 bg-green-200 hover:bg-green-300 transition-all duration-300"
+                    className="w-full truncate text-xs px-2 py-1 bg-green-200 dark:bg-green-400 hover:bg-green-300 dark:hover:bg-green-500 dark:text-background hover:cursor-pointer transition-all duration-300"
                   >
                     {event.title}
                   </Button>
@@ -148,7 +148,7 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ year, month, day }
         <EventDialog
           title={`Add Event for ${selectedDate} ${new Date(activeYear, activeMonth - 1).toLocaleString("default", { month: "long" })}`}
           onSubmit={handleAddEvent}
-          onClose={() => {setSelectedDate(null)}}
+          onClose={() => { setSelectedDate(null) }}
         />
       )}
 
@@ -159,7 +159,10 @@ export const EventCalendar: React.FC<EventCalendarProps> = ({ year, month, day }
           title="Edit Event"
           onSubmit={(data) => handleUpdateEvent(selectedEvent.id, data)}
           onDelete={() => handleDeleteEvent(selectedEvent.id)}
-          onClose={() => setSelectedEvent(null)}
+          onClose={() => {
+            setSelectedEvent(null)
+            setSelectedDate(null)
+          }}
         />
       )}
     </div>

@@ -1,30 +1,87 @@
-'use client';
-import { useState } from 'react';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
-import GoogleLoginButton from '@/components/auth/GoogleLoginButton';
+'use client'
+
+import { useEffect, useState } from 'react'
+import { createUserWithEmailAndPassword } from 'firebase/auth'
+import { auth } from '@/lib/firebase'
+import GoogleLoginButton from '@/components/auth/GoogleLoginButton'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
+import useAuth from '@/hooks/useAuth'
+import { useRouter } from 'next/navigation'
 
 export default function SignUpPage() {
-const [email, setEmail] = useState('');
-const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false)
 
-const handleSignup = async (e: any) => {
-  e.preventDefault();
-  try {
-    await createUserWithEmailAndPassword(auth, email, password);
-    alert('Signup successful!');
-  } catch (err) {
-    console.error(err);
-    alert('Signup failed!');
+  const { user } = useAuth()
+  const router = useRouter()
+  const today = new Date()
+
+  useEffect(() => {
+    if (user?.email) {
+      router.push(`/${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`)
+    }
+  }, [user, router, today])
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    try {
+      const user = await createUserWithEmailAndPassword(auth, email, password)
+      if (user) {
+        toast.success("User signin successfully")
+      }
+
+    } catch (err) {
+      console.error(err)
+      toast.error('Signup failed!')
+    } finally {
+      setLoading(false)
+    }
   }
-};
 
-return (
-  <form onSubmit={handleSignup}>
-    <input placeholder="Email" onChange={(e) => setEmail(e.target.value)} required />
-    <input type="password" placeholder="Password" onChange={(e) => setPassword(e.target.value)} required />
-    <button type="submit">Sign Up</button>
-    <GoogleLoginButton />
-  </form>
-);
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-muted">
+      <Card className="w-full max-w-sm shadow-lg">
+        <CardHeader>
+          <CardTitle className="text-2xl font-bold text-center">Sign Up</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSignup} className="space-y-4">
+            <div>
+              <Label>Email</Label>
+              <Input
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <Label>Password</Label>
+              <Input
+                type="password"
+                placeholder="********"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full">
+              {loading ? "Signing up..." : "Sign Up"}
+            </Button>
+            <GoogleLoginButton />
+          </form>
+        </CardContent>
+        <CardFooter>
+          <p>Already have an account <span><a href="/login" className='underline'>login</a></span></p>
+        </CardFooter>
+      </Card>
+    </div>
+  )
 }

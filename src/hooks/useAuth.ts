@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { redirect } from 'next/navigation';
 
 export default function useAuth() {
 const [user, setUser] = useState<User | null>(null);
@@ -15,6 +16,7 @@ useEffect(() => {
 
   return () => unsubscribe();
 }, []);
+
 
 return { user, loading };
 }

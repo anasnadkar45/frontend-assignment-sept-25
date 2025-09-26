@@ -4,15 +4,23 @@ import useAuth from "@/hooks/useAuth"
 import LogoutButton from "../auth/Logout"
 import { useState } from "react"
 import { Calendar } from "../ui/calendar"
-import { useRouter } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 
 const Sidebar = () => {
-    const [date, setDate] = useState<Date | undefined>(new Date())
+    const params = useParams(); // { year, month, day }
+    const { year, month, day } = params as { year?: string; month?: string; day?: string };
+    const initialDate =
+        year && month && day
+            ? new Date(Number(year), Number(month) - 1, Number(day))
+            : new Date();
+
+    const [date, setDate] = useState<Date | undefined>(initialDate);
     const { user, loading } = useAuth();
 
     const router = useRouter();
 
     const handleSelectDate = (selectedDate: Date) => {
+        if (!selectedDate) return;
         setDate(selectedDate)
         router.push(`/${selectedDate.getFullYear()}/${selectedDate.getMonth() + 1}/${selectedDate.getDate()}`)
     }
@@ -31,6 +39,7 @@ const Sidebar = () => {
                     mode="single"
                     selected={date}
                     onSelect={handleSelectDate}
+                    required
                     className="rounded-lg border bg-background/80"
                 />
             </div>
@@ -39,11 +48,11 @@ const Sidebar = () => {
             <div className="p-2 border space-y-4 rounded-xl bg-card">
                 <div className="flex items-center gap-3">
                     {loading ? "loading" : <Image
-                        src={user?.photoURL as string}
-                        alt={user?.displayName as string}
+                        src={user?.photoURL ? user.photoURL as string : '/logo.webp'}
+                        alt={user?.displayName as string || "user profile"}
                         width={32}
                         height={32}
-                        className="rounded-full"
+                        className="rounded-full bg-white"
                     />}
                     <div className="flex-1">
                         <p className="text-sm font-medium">{user?.displayName}</p>
